@@ -1,0 +1,98 @@
+name: Security & Policy Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  cargo-deny:
+    name: Cargo Deny (licenses, advisories, bans)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run cargo deny check
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check
+
+  secret-and-policy-check:
+    name: Secret scan and default-deny policy verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Verify default-deny GPU policies and scan for leaked secrets
+        run: |
+          python - <<'PY'
+          import re
+          import tomllib
+          from pathlib import Path
+
+          # 1. Verify all policies enforce default-deny GPU and redaction rules
+          for p in sorted(Path("policies").glob("*.toml")):
+              cfg = tomllib.loads(p.read_text(encoding="utf-8"))
+              assert cfg["execution"]["authorize_gpu"] is False, f"{p}: authorize_gpu must default to false"
+              assert cfg["redaction"]["redact_secrets_in_logs"] is True, f"{p}: log redaction must be enabled"
+              assert cfg["read_only_protection"]["enforce_protected_paths"] is True, f"{p}: protected paths must be enforced"
+              print(f"Policy check OK: {p}")
+
+          # 2. Verify all environment profiles default to gpu_authorized_default = false
+          for p in sorted(Path("profiles/environments").glob("*.toml")):
+              cfg = tomllib.loads(p.read_text(encoding="utf-8"))
+              assert cfg["gpu_authorized_default"] is False, f"{p}: gpu_authorized_default must be false"
+              print(f"Environment profile check OK: {p}")
+
+          # 3. Scan tracked text files for high-confidence secret patterns
+          secret_patterns = [
+              re.compile(r"sk-[A-Za-z0-9_-]{20,}"),
+              re.compile(r"sk-ant-[A-Za-z0-9_-]{20,}"),
+              re.compile(r"ghp_[A-Za-z0-9]{36}"),
+              re.compile(r"github_pat_[A-Za-z0-9_]{22,}"),
+              re.compile(r"hf_[A-Za-z0-9]{20,}"),
+              re.compile(r"AKIA[0-9A-Z]{16}"),
+          ]
+          skip_dirs = {".git", "target", ".venv", "__pycache__", "tests"}
+          findings = []
+          for path in Path(".").rglob("*"):
+              if any(part in skip_dirs for part in path.parts) or not path.is_file():
+                  continue
+              posix = path.as_posix()
+              if (
+                  posix.startswith("python/tests/")
+                  or posix.startswith("tests/")
+                  or "/tests/" in posix
+                  or path.name.endswith("_tests.rs")
+                  or path.name.endswith("_test.rs")
+              ):
+                  continue
+              if path.suffix in {".png", ".jpg", ".sqlite", ".db", ".pt", ".pth", ".safetensors"}:
+                  continue
+              try:
+                  text = path.read_text(encoding="utf-8")
+              except UnicodeDecodeError:
+                  continue
+              for idx, line in enumerate(text.splitlines(), 1):
+                  if path.suffix == ".rs" and line.strip().startswith("#[cfg(test)]"):
+                      break
+                  for pat in secret_patterns:
+                      if pat.search(line):
+                          findings.append(f"{path}:{idx} matched {pat.pattern}")
+
+          assert not findings, "Potential secret(s) detected:\n" + "\n".join(findings)
+          print("Secret scan passed with 0 findings.")
+          PY

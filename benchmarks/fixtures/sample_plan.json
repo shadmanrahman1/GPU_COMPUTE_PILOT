@@ -1,0 +1,35 @@
+{
+  "plan_id": "plan-sample-ddpm-001",
+  "workload": {
+    "id": "vanilla-ddpm",
+    "name": "Compact 2D Vanilla DDPM",
+    "kind": "vanilla_ddpm",
+    "entry_module": "examples/vanilla-ddpm/workload.py:VanillaDDPMWorkload",
+    "batch_size": 4,
+    "steps": 10,
+    "warmup_steps": 2,
+    "seed": 42,
+    "preserve_training_protocol": true,
+    "protected_paths": ["examples/vanilla-ddpm/workload.toml"],
+    "scientific_tolerances": {
+      "max_loss_drift_pct": 5.0
+    }
+  },
+  "target_gpu": "cpu",
+  "environment": "local",
+  "baseline_technique": "eager_fp32",
+  "candidate_techniques": [
+    "channels_last",
+    "dataloader_prefetch"
+  ],
+  "aa_noise_repeats": 2,
+  "interleaved": true,
+  "gpu_authorized": false,
+  "budget": {
+    "max_duration_sec": 300,
+    "max_cost_usd": 0.0,
+    "planned_training_hours": 1.0,
+    "expected_speedup_pct": 10.0
+  },
+  "created_at": "2026-12-04T12:00:00Z"
+}

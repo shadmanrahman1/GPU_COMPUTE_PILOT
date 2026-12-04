@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "computepilot": {
+      "command": "computepilot",
+      "args": [
+        "mcp",
+        "--policy",
+        "policies/default.toml"
+      ],
+      "env": {
+        "COMPUTEPILOT_POLICY": "policies/default.toml",
+        "COMPUTEPILOT_AUTHORIZE_GPU": "false",
+        "RUST_LOG": "info"
+      }
+    }
+  }
+}

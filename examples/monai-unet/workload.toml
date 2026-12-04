@@ -1,0 +1,16 @@
+id = "monai-unet"
+name = "Medical Segmentation UNet"
+kind = "segmentation_unet"
+entry_module = "examples/monai-unet/workload.py:MonaiUNetWorkload"
+batch_size = 4
+steps = 10
+warmup_steps = 2
+seed = 42
+preserve_training_protocol = true
+protected_paths = ["examples/monai-unet/workload.toml"]
+description = "Medical 2D segmentation U-Net with synthetic tumor phantoms and DSC/HD95/ASSD/NSD evaluation."
+
+[scientific_tolerances]
+max_dsc_drop = 0.01
+max_hd95_increase = 1.0
+max_loss_drift_pct = 5.0

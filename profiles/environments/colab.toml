@@ -1,0 +1,16 @@
+# Environment Profile: Google Colab
+environment = "colab"
+display_name = "Google Colab Notebook Bundle"
+execution_mode = "export_import_bundle"
+default_timeout_sec = 1800
+gpu_authorized_default = false
+billing_model = "free_quota"
+
+[safety]
+require_explicit_gpu_auth = true
+allow_remote_execution = false
+max_budget_usd = 0.0
+read_only_protected_paths = true
+protect_credentials = true
+disallow_secret_embedding_in_bundle = true
+notes = "Generates deterministic export bundles for manual/notebook execution on Colab and imports signed result artifacts back into the local evidence store."

@@ -1,0 +1,30 @@
+[package]
+name = "pilot-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "computepilot"
+path = "src/main.rs"
+
+[dependencies]
+pilot-core = { path = "../pilot-core" }
+pilot-hardware = { path = "../pilot-hardware" }
+pilot-knowledge = { path = "../pilot-knowledge" }
+pilot-runner = { path = "../pilot-runner" }
+pilot-benchmark = { path = "../pilot-benchmark" }
+pilot-validation = { path = "../pilot-validation" }
+pilot-mcp = { path = "../pilot-mcp" }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+tokio = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+chrono = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

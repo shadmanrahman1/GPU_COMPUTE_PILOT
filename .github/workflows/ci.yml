@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    name: Rust fmt, clippy, and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CPU worker for integration tests
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ./python
+          echo "COMPUTEPILOT_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+      - name: Run workspace tests
+        run: cargo test --locked --workspace
+
+  python:
+    name: Python worker tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python test dependencies
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e './python[dev]'
+
+      - name: Run pytest
+        run: python -m pytest python/tests
+
+  schemas-and-configs:
+    name: Validate schemas, profiles, policies, and integration configs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install jsonschema
+        run: pip install jsonschema
+
+      - name: Validate JSON schemas, TOML profiles/policies, and integration configs
+        run: |
+          python - <<'PY'
+          import json
+          import tomllib
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+
+          for p in sorted(Path("schemas").glob("*.json")):
+              data = json.loads(p.read_text(encoding="utf-8"))
+              Draft202012Validator.check_schema(data)
+              print(f"Schema OK: {p}")
+
+          for p in sorted(list(Path("profiles").rglob("*.toml")) + list(Path("policies").glob("*.toml")) + list(Path("integrations").rglob("*.toml"))):
+              tomllib.loads(p.read_text(encoding="utf-8"))
+              print(f"TOML OK: {p}")
+
+          for p in sorted(Path("integrations").rglob("*.json")):
+              json.loads(p.read_text(encoding="utf-8"))
+              print(f"JSON OK: {p}")
+          PY

@@ -1,0 +1,16 @@
+# Environment Profile: Local Bare-Metal Linux
+environment = "local"
+display_name = "Local Workstation / Server"
+execution_mode = "live_local"
+default_timeout_sec = 900
+gpu_authorized_default = false
+billing_model = "free_local"
+
+[safety]
+require_explicit_gpu_auth = true
+allow_remote_execution = false
+max_budget_usd = 0.0
+read_only_protected_paths = true
+protect_credentials = true
+enable_thermal_telemetry = true
+notes = "Direct local execution. GPU runs remain blocked until gpu_authorized = true is explicitly granted."

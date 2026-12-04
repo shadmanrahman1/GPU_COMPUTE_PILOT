@@ -1,0 +1,17 @@
+# Environment Profile: Modal Cloud GPU
+environment = "modal"
+display_name = "Modal Serverless GPU"
+execution_mode = "opt_in_remote"
+default_timeout_sec = 1200
+gpu_authorized_default = false
+billing_model = "per_second_paid"
+
+[safety]
+require_explicit_gpu_auth = true
+allow_remote_execution = false
+require_opt_in_remote_flag = true
+max_budget_usd = 5.0
+read_only_protected_paths = true
+protect_credentials = true
+require_budget_cap = true
+notes = "Paid per-second remote execution is disabled by default. Requires explicit opt-in remote authorization, GPU authorization, and a strict max_cost_usd budget cap."

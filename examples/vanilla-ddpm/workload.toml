@@ -1,0 +1,14 @@
+id = "vanilla-ddpm"
+name = "Compact 2D Vanilla DDPM"
+kind = "vanilla_ddpm"
+entry_module = "examples/vanilla-ddpm/workload.py:VanillaDDPMWorkload"
+batch_size = 4
+steps = 10
+warmup_steps = 2
+seed = 42
+preserve_training_protocol = true
+protected_paths = ["examples/vanilla-ddpm/workload.toml"]
+description = "Compact 2D U-Net DDPM noise-prediction workload with deterministic (t, eps) fixture."
+
+[scientific_tolerances]
+max_loss_drift_pct = 5.0

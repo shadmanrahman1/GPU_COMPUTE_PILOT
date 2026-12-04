@@ -1,0 +1,14 @@
+id = "synthetic-tensor"
+name = "Synthetic ConvNet Tensor Benchmark"
+kind = "custom"
+entry_module = "benchmarks/synthetic/tensor_workload.py:SyntheticTensorWorkload"
+batch_size = 4
+steps = 12
+warmup_steps = 3
+seed = 123
+preserve_training_protocol = true
+protected_paths = ["benchmarks/synthetic/workload.toml"]
+description = "Sub-second synthetic Conv2d+Linear benchmark workload for CI and unit tests."
+
+[scientific_tolerances]
+max_loss_drift_pct = 2.0

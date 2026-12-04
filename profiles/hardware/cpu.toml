@@ -1,0 +1,15 @@
+# Hardware Architecture Profile: CPU Fallback
+architecture = "cpu"
+display_name = "CPU Fallback (No CUDA Accelerator)"
+min_compute_capability = "0.0"
+max_compute_capability = "0.0"
+typical_gpus = [
+  "CPU Fallback (x86_64)",
+  "CPU Fallback (arm64)",
+]
+supported_precisions = ["fp32"]
+flash_attention_2 = false
+torch_compile = true
+thermal_throttle_warning_c = 90
+runtime_evidence_overrides = true
+notes = "CPU-only dry-run and validation fallback. GPU telemetry fields remain null; torch.compile uses CPU Inductor/OpenMP if enabled."

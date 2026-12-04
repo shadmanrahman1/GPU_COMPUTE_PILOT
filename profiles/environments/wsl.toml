@@ -1,0 +1,18 @@
+# Environment Profile: Windows Subsystem for Linux (WSL2)
+environment = "wsl"
+display_name = "WSL2 (Windows Host GPU Passthrough)"
+execution_mode = "live_local"
+default_timeout_sec = 900
+gpu_authorized_default = false
+billing_model = "free_local"
+
+[safety]
+require_explicit_gpu_auth = true
+allow_remote_execution = false
+max_budget_usd = 0.0
+read_only_protected_paths = true
+protect_credentials = true
+enable_thermal_telemetry = true
+warn_drv_mnt_io_bottleneck = true
+pinned_memory_caution = true
+notes = "WSL2 runs live_local via /dev/dxg WDDM passthrough. Avoid /mnt/* dataset I/O during benchmarks, expect higher kernel launch latency, and monitor host thermal drift."

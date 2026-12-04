@@ -1,0 +1,14 @@
+id = "conditional-ddpm"
+name = "Conditional MRI-to-US DDPM"
+kind = "conditional_ddpm"
+entry_module = "examples/conditional-ddpm/workload.py:ConditionalDDPMWorkload"
+batch_size = 4
+steps = 10
+warmup_steps = 2
+seed = 42
+preserve_training_protocol = true
+protected_paths = ["examples/conditional-ddpm/workload.toml"]
+description = "2-channel conditional DDPM U-Net with fixed (x_noisy, cond_mri, t_norm, eps) fixture."
+
+[scientific_tolerances]
+max_loss_drift_pct = 5.0

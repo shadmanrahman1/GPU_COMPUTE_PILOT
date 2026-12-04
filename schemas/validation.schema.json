@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://computepilot.dev/schemas/validation.schema.json",
+  "title": "ComputePilot Validation Report",
+  "description": "Gate-by-gate (G0..G5) validation evaluation comparing a candidate run against a baseline run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "baseline_run_id",
+    "gates",
+    "overall_status",
+    "measured_speedup"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Candidate benchmark run identifier being validated."
+    },
+    "baseline_run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Reference baseline benchmark run identifier."
+    },
+    "gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gate",
+          "status",
+          "metrics",
+          "message"
+        ],
+        "properties": {
+          "gate": {
+            "type": "string",
+            "enum": [
+              "G0",
+              "G1",
+              "G2",
+              "G3",
+              "G4",
+              "G5"
+            ],
+            "description": "Validation gate identifier (G0..G5)."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "skipped",
+              "not_evaluated"
+            ],
+            "description": "Gate evaluation result."
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Gate-specific quantitative measurements."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable explanation of the gate outcome."
+          }
+        }
+      }
+    },
+    "overall_status": {
+      "type": "string",
+      "enum": [
+        "accepted",
+        "provisional_candidate",
+        "rejected"
+      ],
+      "description": "Final validation verdict."
+    },
+    "measured_speedup": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "Measured speedup ratio (e.g., 1.35 for 1.35x) or null if invalid/rejected."
+    }
+  }
+}

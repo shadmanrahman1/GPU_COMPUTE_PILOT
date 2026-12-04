@@ -1,0 +1,38 @@
+# Rust
+/target/
+**/target/
+**/*.rs.bk
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# ComputePilot local state & evidence DB
+.computepilot/
+/plan.json
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+
+# Private research artifacts and local credentials
+/docs/artifacts/track-a-inspect.json
+/docs/artifacts/m10-verification-receipt.json
+/docs/track-a-readonly-audit.md
+.env
+.env.*
+!.env.example
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp

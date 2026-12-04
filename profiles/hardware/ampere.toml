@@ -1,0 +1,20 @@
+# Hardware Architecture Profile: NVIDIA Ampere
+architecture = "ampere"
+display_name = "NVIDIA Ampere (SM 8.0 - 8.7)"
+min_compute_capability = "8.0"
+max_compute_capability = "8.7"
+typical_gpus = [
+  "RTX 3050",
+  "RTX 3060",
+  "RTX 3080",
+  "RTX 3090",
+  "A10",
+  "A40",
+  "A100",
+]
+supported_precisions = ["fp32", "fp16", "bf16", "tf32"]
+flash_attention_2 = true
+torch_compile = true
+thermal_throttle_warning_c = 83
+runtime_evidence_overrides = true
+notes = "Ampere introduces native BF16 and TF32 tensor cores as well as FlashAttention-2 support. Verify VRAM headroom on consumer 8GB parts (e.g. RTX 3050)."

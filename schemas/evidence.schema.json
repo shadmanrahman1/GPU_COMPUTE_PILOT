@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://computepilot.dev/schemas/evidence.schema.json",
+  "title": "ComputePilot Immutable Evidence Record",
+  "description": "Content-addressed empirical evidence entry recording hardware, software fingerprint, speedup, and quality gate outcome.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "evidence_id",
+    "workload",
+    "gpu_architecture",
+    "gpu_model",
+    "precision",
+    "technique",
+    "status",
+    "baseline_run_id",
+    "candidate_run_id",
+    "source_commit",
+    "environment_fingerprint",
+    "speedup",
+    "quality_gate",
+    "content_sha256",
+    "created_at"
+  ],
+  "properties": {
+    "evidence_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique immutable evidence identifier."
+    },
+    "workload": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Workload identifier."
+    },
+    "gpu_architecture": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Hardware architecture profile name (e.g., turing, ampere, ada, hopper, cpu)."
+    },
+    "gpu_model": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Observed GPU device name or CPU model."
+    },
+    "precision": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Numerical precision used (e.g., fp32, fp16, bf16, tf32)."
+    },
+    "technique": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optimization technique evaluated."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "validated",
+        "provisional",
+        "failed",
+        "invalidated"
+      ],
+      "description": "Evidence lifecycle status."
+    },
+    "baseline_run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Baseline run identifier."
+    },
+    "candidate_run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Candidate run identifier."
+    },
+    "source_commit": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Git commit SHA or source revision tag."
+    },
+    "environment_fingerprint": {
+      "type": [
+        "string",
+        "object"
+      ],
+      "minLength": 1,
+      "description": "Deterministic fingerprint of driver, CUDA, PyTorch, and OS versions."
+    },
+    "speedup": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "Observed speedup factor (baseline_time / candidate_time), or null if failed."
+    },
+    "quality_gate": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Summary of scientific/numeric quality gate checks."
+    },
+    "content_sha256": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$",
+      "description": "SHA-256 hex digest guaranteeing immutability of the evidence payload."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 / RFC 3339 timestamp of evidence creation."
+    }
+  }
+}

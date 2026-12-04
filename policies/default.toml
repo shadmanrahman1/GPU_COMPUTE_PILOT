@@ -1,0 +1,84 @@
+# ComputePilot V2 Default Safety & Validation Policy
+name = "default"
+description = "Default-deny GPU execution policy with standard thermal drift, A/A noise floor, budget caps, worker allowlist, secret redaction, and read-only path protection."
+
+[execution]
+authorize_gpu = false
+allow_gpu_execution = true
+allow_remote_execution = false
+force_device = "auto"
+
+[budget]
+max_duration_sec = 900
+max_cost_usd = 2.0
+max_aa_noise_repeats = 5
+default_aa_noise_repeats = 2
+require_interleaved = true
+
+[thermal_drift]
+max_sm_clock_drop_pct = 10.0
+max_temperature_c = 85.0
+invalidate_on_thermal_drift = true
+
+[validation]
+min_speedup_pct = 5.0
+min_speedup_above_aa_noise_multiplier = 2.0
+max_aa_noise_cv_pct = 5.0
+require_quality_gates = true
+require_clean_git_tree = false
+
+[worker_allowlist]
+disallow_shell_injection = true
+allowed_python_executables = [
+  "python3",
+  "python",
+  ".venv/bin/python",
+  ".venv/bin/python3",
+]
+allowed_worker_modules = [
+  "computepilot_worker",
+  "computepilot_worker.__main__",
+  "computepilot_worker.profiler",
+  "computepilot_worker.benchmark",
+  "computepilot_worker.validation",
+]
+allowed_env_vars = [
+  "CUDA_VISIBLE_DEVICES",
+  "PYTORCH_CUDA_ALLOC_CONF",
+  "TORCH_LOGS",
+  "OMP_NUM_THREADS",
+  "MKL_NUM_THREADS",
+  "COMPUTEPILOT_SEED",
+]
+
+[redaction]
+redact_secrets_in_logs = true
+redact_secrets_in_evidence = true
+replacement = "[REDACTED]"
+patterns = [
+  '(?i)(api[_-]?key|secret|token|password|passwd|auth[_-]?header)\s*[:=]\s*["\x27]?[A-Za-z0-9._/+=-]{8,}["\x27]?',
+  'sk-[A-Za-z0-9_-]{20,}',
+  'sk-ant-[A-Za-z0-9_-]{20,}',
+  'ghp_[A-Za-z0-9]{36}',
+  'github_pat_[A-Za-z0-9_]{22,}',
+  'hf_[A-Za-z0-9]{20,}',
+  'AKIA[0-9A-Z]{16}',
+  'ak-[A-Za-z0-9_-]{16,}',
+  'Bearer\s+[A-Za-z0-9._-]{16,}',
+]
+
+[read_only_protection]
+enforce_protected_paths = true
+preserve_training_protocol = true
+block_protocol_mutations = true
+protected_paths = [
+  "eval/**",
+  "datasets/**",
+  "data/**",
+  "checkpoints/**",
+  "policies/**",
+  "schemas/**",
+  "*.pt",
+  "*.pth",
+  "*.safetensors",
+]

@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://computepilot.dev/schemas/workload.schema.json",
+  "title": "ComputePilot Workload Specification",
+  "description": "Defines a benchmarkable ML/scientific workload and its preservation & quality tolerance constraints.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "kind",
+    "batch_size",
+    "steps",
+    "warmup_steps",
+    "seed",
+    "preserve_training_protocol",
+    "protected_paths",
+    "scientific_tolerances"
+  ],
+  "anyOf": [
+    {
+      "required": [
+        "entry_module"
+      ],
+      "properties": {
+        "entry_module": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    {
+      "required": [
+        "command"
+      ],
+      "properties": {
+        "command": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9._-]+$",
+      "description": "Unique workload identifier."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable workload name."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "vanilla_ddpm",
+        "conditional_ddpm",
+        "segmentation_unet",
+        "custom"
+      ],
+      "description": "Workload family classification."
+    },
+    "entry_module": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "description": "Python module entrypoint (e.g., examples.vanilla_ddpm.train)."
+    },
+    "command": {
+      "type": [
+        "string",
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "description": "Explicit command or argv array to invoke the workload."
+    },
+    "working_dir": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional working directory relative to workspace root."
+    },
+    "batch_size": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Per-step training/inference batch size."
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Number of measured steps per benchmark run."
+    },
+    "warmup_steps": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of unmeasured warmup steps before timing begins."
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Deterministic random seed for reproducibility."
+    },
+    "preserve_training_protocol": {
+      "type": "boolean",
+      "description": "If true, optimizer math, loss definition, scheduler, and dataset splits must not be altered."
+    },
+    "protected_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "description": "File or glob paths that optimization passes must treat as read-only."
+    },
+    "scientific_tolerances": {
+      "type": "object",
+      "description": "Maximum allowed degradation in scientific/domain validation metrics.",
+      "properties": {
+        "max_dsc_drop": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Maximum allowed Dice Similarity Coefficient (DSC) drop."
+        },
+        "max_hd95_increase": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Maximum allowed 95th-percentile Hausdorff Distance (HD95) increase."
+        },
+        "max_loss_drift_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Maximum allowed percentage drift in training/validation loss."
+        },
+        "max_fid_increase": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Maximum allowed increase in Frechet Inception Distance (FID)."
+        }
+      },
+      "additionalProperties": {
+        "type": [
+          "number",
+          "null"
+        ]
+      }
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional workload notes."
+    }
+  }
+}

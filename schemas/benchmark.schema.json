@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://computepilot.dev/schemas/benchmark.schema.json",
+  "title": "ComputePilot Benchmark Run Metrics",
+  "description": "Measured timing, throughput, memory, noise, GPU telemetry, and profiler summary for a single benchmark run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "plan_id",
+    "role",
+    "technique",
+    "status",
+    "step_latency_median_ms",
+    "step_latency_p95_ms",
+    "samples_per_sec",
+    "wall_clock_sec",
+    "compile_time_sec",
+    "peak_vram_allocated_mb",
+    "peak_vram_reserved_mb",
+    "aa_noise_cv_pct",
+    "gpu_telemetry",
+    "profiler_summary"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique benchmark run identifier."
+    },
+    "plan_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Parent benchmark plan identifier."
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "baseline",
+        "aa_noise",
+        "candidate",
+        "profile"
+      ],
+      "description": "Role of this run within the experimental protocol."
+    },
+    "technique": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optimization or baseline technique executed."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "completed",
+        "invalid_thermal_drift",
+        "failed",
+        "cancelled",
+        "running",
+        "pending"
+      ],
+      "description": "Execution outcome status."
+    },
+    "step_latency_median_ms": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Median per-step latency in milliseconds."
+    },
+    "step_latency_p95_ms": {
+      "type": "number",
+      "minimum": 0,
+      "description": "95th-percentile per-step latency in milliseconds."
+    },
+    "samples_per_sec": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Measured throughput in samples per second."
+    },
+    "wall_clock_sec": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Total wall-clock execution duration in seconds."
+    },
+    "compile_time_sec": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Compilation / graph capture overhead in seconds."
+    },
+    "peak_vram_allocated_mb": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Peak allocated GPU VRAM in MiB/MB, or null on CPU/unavailable."
+    },
+    "peak_vram_reserved_mb": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Peak reserved GPU VRAM in MiB/MB, or null on CPU/unavailable."
+    },
+    "aa_noise_cv_pct": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Coefficient of variation (%) across A/A noise runs, or null if not applicable."
+    },
+    "gpu_telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "utilization_pct",
+        "temperature_c",
+        "power_w",
+        "clock_sm_mhz_start",
+        "clock_sm_mhz_end"
+      ],
+      "properties": {
+        "utilization_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "temperature_c": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "power_w": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "clock_sm_mhz_start": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "clock_sm_mhz_end": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "profiler_summary": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Optional profiler breakdown summary, or null when profiling was not run.",
+      "additionalProperties": true
+    }
+  }
+}

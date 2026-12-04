@@ -1,0 +1,16 @@
+# Environment Profile: Kaggle Notebooks
+environment = "kaggle"
+display_name = "Kaggle Notebook Bundle"
+execution_mode = "export_import_bundle"
+default_timeout_sec = 1800
+gpu_authorized_default = false
+billing_model = "free_quota"
+
+[safety]
+require_explicit_gpu_auth = true
+allow_remote_execution = false
+max_budget_usd = 0.0
+read_only_protected_paths = true
+protect_credentials = true
+disallow_secret_embedding_in_bundle = true
+notes = "Exports self-contained benchmark bundles for Kaggle GPU quotas and imports verified result JSONs without storing Kaggle API credentials in bundles."
