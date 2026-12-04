@@ -5,12 +5,12 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
-pilot-core = { path = "../pilot-core" }
-pilot-hardware = { path = "../pilot-hardware" }
-pilot-knowledge = { path = "../pilot-knowledge" }
-pilot-runner = { path = "../pilot-runner" }
-pilot-benchmark = { path = "../pilot-benchmark" }
-pilot-validation = { path = "../pilot-validation" }
+pilot-core.workspace = true
+pilot-hardware.workspace = true
+pilot-knowledge.workspace = true
+pilot-runner.workspace = true
+pilot-benchmark.workspace = true
+pilot-validation.workspace = true
 rmcp = { workspace = true }
 schemars = { workspace = true }
 serde = { workspace = true }

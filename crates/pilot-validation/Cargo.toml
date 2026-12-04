@@ -5,8 +5,8 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
-pilot-core = { path = "../pilot-core" }
-pilot-runner = { path = "../pilot-runner" }
+pilot-core.workspace = true
+pilot-runner.workspace = true
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }

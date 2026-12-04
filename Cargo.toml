@@ -17,6 +17,14 @@ edition = "2024"
 license = "Apache-2.0"
 
 [workspace.dependencies]
+pilot-benchmark = { version = "0.2.0", path = "crates/pilot-benchmark" }
+pilot-core = { version = "0.2.0", path = "crates/pilot-core" }
+pilot-hardware = { version = "0.2.0", path = "crates/pilot-hardware" }
+pilot-knowledge = { version = "0.2.0", path = "crates/pilot-knowledge" }
+pilot-mcp = { version = "0.2.0", path = "crates/pilot-mcp" }
+pilot-runner = { version = "0.2.0", path = "crates/pilot-runner" }
+pilot-validation = { version = "0.2.0", path = "crates/pilot-validation" }
+
 anyhow = "1.0"
 chrono = { version = "0.4", features = ["serde"] }
 clap = { version = "4.6", features = ["derive"] }

@@ -47,10 +47,10 @@ If your worker uses a different environment, set `COMPUTEPILOT_PYTHON` to its in
 
 ### Run the CPU benchmark
 
-`full` mode runs a baseline, repeats the baseline to estimate A/A noise, and benchmarks the candidate. The JSON output includes the baseline run ID, candidate run ID, and `aa_noise.aa_noise_cv_pct`. Use the [benchmark protocol](docs/benchmark-protocol.md) for interleaved A/B trials and performance claims.
+`full` mode runs a baseline, repeats the baseline to estimate A/A noise, and benchmarks the candidate. This example tests the channels-last memory layout on a small convolutional model. The JSON output includes both run IDs and `aa_noise.aa_noise_cv_pct`. Use the [benchmark protocol](docs/benchmark-protocol.md) for interleaved A/B trials and performance claims.
 
 ```bash
-computepilot plan --workload benchmarks/synthetic/workload.toml --target cpu --techniques dataloader_prefetch --output plan.json
+computepilot plan --workload benchmarks/synthetic/workload.toml --target cpu --techniques channels_last --output plan.json
 computepilot benchmark --plan plan.json --mode full --json
 ```
 

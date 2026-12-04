@@ -9,6 +9,8 @@ cargo deny check
 
 `cargo deny check` requires a separate installation of `cargo-deny`. The test script checks formatting, runs Clippy with warnings treated as errors, and runs the Rust and Python suites.
 
+The current dependency audit fails on the unmaintained status of `chrono`. The RustSec advisory lists no patched version. [RUSTSEC-2026-0543](https://rustsec.org/advisories/RUSTSEC-2026-0543)
+
 | Check | What it exercises |
 | --- | --- |
 | Rust workspace tests | Policy defaults, hardware profile resolution, evidence storage, and benchmark and validation controllers |
